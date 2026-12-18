@@ -9,6 +9,11 @@ Read the **Safety** section of the README first. This guide assumes a Helix V EI
   - Atom USB-C → adapter → **USB-A socket 1 (data)** → USB-A to **mini-USB** cable → V8 (the V8's USB port is mini-USB).
   - Adapter → **USB-A socket 2 (power delivery only)** → a regulated 5 V USB supply (a power-only cable or charger, no data lines).
   Use a data-capable cable for the V8 link. Do not power the Atom from the V8's USB port.
+
+  **Alternative wiring with two plain cables** (no adapter):
+  - **USB-C to mini-USB** cable: Atom USB-C port → V8 (data).
+  - **USB-A to 4-pin PH2.0 (Grove)** cable: a regulated 5 V USB supply → the Atom's Grove port (it carries GND and 5 V; the two signal wires are not used). This is how the Atom is powered.
+  Use a data-capable cable for the V8 link. Do not power the Atom from the V8's USB port. Check the Grove cable's pinout against the Atom S3 Lite's Grove port (GND, 5V, G2, G1) before plugging it in: some cables are wired differently. Untested note: the Atom's USB-C VBUS shares the 5 V rail, so the V8's mini-USB VBUS pin may see 5 V; the V8 is self-powered, but if it behaves oddly, use a cable without the VBUS wire.
 - A Mac, Linux or Windows computer with Python 3.9+ for the first flash and the BLE tools.
 - ESP-IDF **5.5** (tested with 5.5.4): <https://docs.espressif.com/projects/esp-idf/en/v5.5/esp32s3/get-started/>
 - An iPhone (or other device) with a Web Bluetooth browser. On iPhone use **Bluefy**; Safari does not support Web Bluetooth.
