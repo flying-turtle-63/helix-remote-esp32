@@ -5,7 +5,7 @@ Télécommande sans fil pour un **Helix V EIGHT DSP MK2** (et, en théorie, les 
 > **Projet indépendant et non officiel**, sans lien avec Audiotec Fischer. Il écrit directement dans la mémoire du DSP : une mauvaise valeur peut endommager des haut-parleurs. Utilisation à vos risques. Voir « Sécurité » plus bas.
 
 ## Pourquoi
-Le DSP PC-Tool d'origine est un logiciel Windows (ou macOS) qui oblige à brancher un ordinateur sur l'USB. Le Wi-Fi Commander existe, mais pas de commande simple de volume, de profil et d'EQ en Bluetooth depuis un iPhone. Ici l'Atom s'alimente et dialogue avec le V8 en USB (le V8 est la partie « hôte » pour lui), et l'iPhone parle à l'Atom en BLE.
+Le DSP PC-Tool d'origine est un logiciel Windows (ou macOS) qui oblige à brancher un ordinateur sur l'USB. Ici, tout se règle depuis le téléphone, sans ordinateur. Ici l'Atom s'alimente et dialogue avec le V8 en USB (le V8 est la partie « hôte » pour lui), et l'iPhone parle à l'Atom en BLE.
 
 ## Matériel et logiciel testés
 | Élément | Version testée |
@@ -19,7 +19,7 @@ Le DSP PC-Tool d'origine est un logiciel Windows (ou macOS) qui oblige à branch
 Le V8 s'identifie par `08 01` : modèle `VEIGHTMK2`. D'autres modèles ACO partagent le même protocole mais **n'ont pas été testés ici** (Match, Helix DSP Ultra, etc.).
 
 ## Ce qui est testé (banc, un seul haut-parleur sur la sortie A)
-- **Protocole** : trames, identify, lecture du setup courant (`28 40`), télémétrie (`28 50`), lecture de toutes les commandes GET du SDK (14 commandes, voir `docs`/captures dans le dépôt privé du projet).
+- **Protocole** : trames, identify, lecture du setup courant (`28 40`), télémétrie (`28 50`), lecture de toutes les commandes GET du SDK (14 commandes, sans erreur).
 - **Volume, mute, caisson** : écrits dans les cellules de gain de sortie (`MOD_OUTPUTMUTE_ALG0_MUTE0..7`), validés à l'oreille. Les cellules de volume « télécommande » du SDK n'ont aucun effet.
 - **Routage numérique** (matrice d'entrées) : écriture et relecture OK.
 - **Profils** : bascule entre deux setups stockés dans l'amplificateur, avec coupure des gains, attente du chargement, relecture des gains de base puis montée progressive du volume. Bug corrigé : le V8 ignore la re-sélection du profil déjà actif.
