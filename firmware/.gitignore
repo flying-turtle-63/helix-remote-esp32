@@ -1,0 +1,4 @@
+main/secret.h
+build/
+sdkconfig
+ota.key
