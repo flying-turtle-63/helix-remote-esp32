@@ -5,14 +5,14 @@ A wireless remote for the **Helix V EIGHT DSP MK2** (and, in theory, other Audio
 > **Independent, unofficial project**, not affiliated with Audiotec Fischer. It writes directly into the DSP's memory: a wrong value can damage speakers. Use at your own risk. See "Safety" below.
 
 ## Why
-The official DSP PC-Tool is a desktop application that needs a computer plugged into the amplifier's USB port. Here the Atom talks to the amplifier over USB (the amplifier is the USB device, the Atom is the host; the Atom has its own power supply), and the phone talks to the Atom over BLE, so everything can be adjusted from the phone without a computer.
+The official DSP PC-Tool is a desktop application that needs a computer plugged into the amplifier's USB port. Here the Atom talks to the amplifier over USB (the amplifier is the USB device, the Atom is the host; a USB-C adapter with a data port and a power-only port feeds the Atom its own 5 V), and the phone talks to the Atom over BLE, so everything can be adjusted from the phone without a computer.
 
 ## Architecture
 ```mermaid
 flowchart LR
     P["iPhone<br/>Bluefy + index.html<br/>(Web Bluetooth)"] -- "BLE GATT<br/>CTRL / STATE / CMD / OTA" --> A["AtomS3 Lite<br/>ESP32-S3<br/>USB host + NimBLE"]
     A -- "USB CDC-ACM<br/>42/43 frames" --> V["Helix V EIGHT DSP MK2<br/>ADAU1452 DSP"]
-    S["5 V supply<br/>(separate)"] --> A
+    S["5 V USB supply<br/>(power only)"] --> AD["USB-C adapter<br/>data + power ports"] --> A
     V --> O["Outputs A to H<br/>amplifiers / speakers"]
     M["Mac / Python<br/>ble_v8.py, ble_ota.py"] -. "BLE (one connection at a time)" .-> A
 ```

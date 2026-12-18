@@ -5,7 +5,10 @@ Read the **Safety** section of the README first. This guide assumes a Helix V EI
 ## What you need
 - Helix V EIGHT DSP MK2 (the amplifier is the USB device).
 - M5Stack **AtomS3 Lite** (ESP32-S3) and a USB data cable between the Atom and the V8 (not a charge-only cable).
-- A separate, stable 5 V supply for the Atom. Check your own wiring and polarity; the Atom's USB-C port is used as a USB **host** towards the V8.
+- The Atom's only USB port (USB-C) is used as a USB **host** towards the V8, and it also has to be powered. The tested wiring is a USB-C adapter with two USB-A sockets (host plus power pass-through):
+  - Atom USB-C → adapter → **USB-A socket 1 (data)** → USB-A to **mini-USB** cable → V8 (the V8's USB port is mini-USB).
+  - Adapter → **USB-A socket 2 (power delivery only)** → a regulated 5 V USB supply (a power-only cable or charger, no data lines).
+  Use a data-capable cable for the V8 link. Do not power the Atom from the V8's USB port.
 - A Mac, Linux or Windows computer with Python 3.9+ for the first flash and the BLE tools.
 - ESP-IDF **5.5** (tested with 5.5.4): <https://docs.espressif.com/projects/esp-idf/en/v5.5/esp32s3/get-started/>
 - An iPhone (or other device) with a Web Bluetooth browser. On iPhone use **Bluefy**; Safari does not support Web Bluetooth.
@@ -40,7 +43,7 @@ python -m esptool --chip esp32s3 -b 460800 --before default_reset --after hard_r
 Add `-p <port>` if the port is not detected. The flash layout (`partitions.csv`) has two OTA slots and rollback: a firmware that does not validate itself within 20 s is rolled back.
 
 ## 5. Connect to the V8
-1. Power the Atom from its 5 V supply and connect the USB cable between the Atom and the V8. Power the V8.
+1. Connect the adapter as described above (data side to the V8 with the mini-USB cable, power side to the 5 V supply). Power the V8.
 2. LED: **orange** = waiting for the V8, **green** = V8 detected. If it stays orange, check the cable (data), power-cycle the V8 once the cable is plugged in.
 3. At the V8 start the Atom reads the current preset, restores its saved volume and ramps the sound up.
 
