@@ -1,60 +1,60 @@
 # helix-remote
 
-Télécommande sans fil pour un **Helix V EIGHT DSP MK2** (et, en théorie, les amplificateurs DSP de la plateforme Audiotec Fischer ACO : Helix, Match, Brax) : un **M5Stack AtomS3 Lite** (ESP32-S3) branché en USB sur l'amplificateur fait le pont Bluetooth LE, et une page web s'ouvre sur l'iPhone pour régler le volume, le mute, le caisson, l'équilibre, le profil, lire la tension et la température, et écrire l'EQ de sortie. Rien à démonter dans la voiture une fois l'installation faite.
+A wireless remote for the **Helix V EIGHT DSP MK2** (and, in theory, other Audiotec Fischer ACO-platform DSP amplifiers: Helix, Match, Brax). An **M5Stack AtomS3 Lite** (ESP32-S3) plugged into the amplifier's USB port bridges to Bluetooth LE, and a web page on your iPhone controls volume, mute, subwoofer level, balance and preset, shows supply voltage and temperature, and writes the output EQ. Once installed in the car, nothing needs to be taken apart to adjust it.
 
-> **Projet indépendant et non officiel**, sans lien avec Audiotec Fischer. Il écrit directement dans la mémoire du DSP : une mauvaise valeur peut endommager des haut-parleurs. Utilisation à vos risques. Voir « Sécurité » plus bas.
+> **Independent, unofficial project**, not affiliated with Audiotec Fischer. It writes directly into the DSP's memory: a wrong value can damage speakers. Use at your own risk. See "Safety" below.
 
-## Pourquoi
-Le DSP PC-Tool d'origine est un logiciel Windows (ou macOS) qui oblige à brancher un ordinateur sur l'USB. Ici, tout se règle depuis le téléphone, sans ordinateur. Ici l'Atom s'alimente et dialogue avec le V8 en USB (le V8 est la partie « hôte » pour lui), et l'iPhone parle à l'Atom en BLE.
+## Why
+The official DSP PC-Tool is a desktop application that needs a computer plugged into the amplifier's USB port. Here the Atom is powered by and talks to the amplifier over USB (the amplifier is the USB device, the Atom is the host), and the phone talks to the Atom over BLE, so everything can be adjusted from the phone without a computer.
 
-## Matériel et logiciel testés
-| Élément | Version testée |
+## Tested hardware and software
+| Item | Version tested |
 |---|---|
-| Amplificateur | Helix V EIGHT DSP MK2, firmware `2026.11.09-15:50` |
-| Pont | M5Stack AtomS3 Lite (ESP32-S3), USB en mode hôte (CDC-ACM), firmware ESP-IDF 5.5.4 + NimBLE |
-| Téléphone | iPhone 17, application **Bluefy** (Safari ne gère pas Web Bluetooth), mode plein écran |
-| Ordinateur de mise au point | MacBook Pro (macOS), Python 3, `bleak`, SDK `atf-dsp-sdk` |
-| Mesure | micro UMIK-1, streamer WiiM Mini en Toslink vers le V8 |
+| Amplifier | Helix V EIGHT DSP MK2, firmware `2026.11.09-15:50` |
+| Bridge | M5Stack AtomS3 Lite (ESP32-S3), USB host mode (CDC-ACM), ESP-IDF 5.5.4 + NimBLE firmware |
+| Phone | iPhone 17, **Bluefy** app (Safari does not support Web Bluetooth), full-screen mode |
+| Development computer | MacBook Pro (macOS), Python 3, `bleak`, `atf-dsp-sdk` |
+| Measurement | UMIK-1 microphone, WiiM Mini streamer over Toslink into the V8 |
 
-Le V8 s'identifie par `08 01` : modèle `VEIGHTMK2`. D'autres modèles ACO partagent le même protocole mais **n'ont pas été testés ici** (Match, Helix DSP Ultra, etc.).
+The V8 identifies itself with `08 01`: model `VEIGHTMK2`. Other ACO models share the same protocol but were **not tested here** (Match, Helix DSP Ultra, etc.).
 
-## Ce qui est testé (banc, un seul haut-parleur sur la sortie A)
-- **Protocole** : trames, identify, lecture du setup courant (`28 40`), télémétrie (`28 50`), lecture de toutes les commandes GET du SDK (14 commandes, sans erreur).
-- **Volume, mute, caisson** : écrits dans les cellules de gain de sortie (`MOD_OUTPUTMUTE_ALG0_MUTE0..7`), validés à l'oreille. Les cellules de volume « télécommande » du SDK n'ont aucun effet.
-- **Routage numérique** (matrice d'entrées) : écriture et relecture OK.
-- **Profils** : bascule entre deux setups stockés dans l'amplificateur, avec coupure des gains, attente du chargement, relecture des gains de base puis montée progressive du volume. Bug corrigé : le V8 ignore la re-sélection du profil déjà actif.
-- **Persistance** : volume, profil et gains de base mémorisés dans la NVS de l'Atom et rétablis au démarrage du V8.
-- **Mise à jour OTA signée par BLE** (HMAC-SHA256 + SHA-256, rollback automatique si le firmware ne se valide pas en 20 s), environ 4 minutes.
-- **EQ de sortie** : écriture des 5 coefficients d'un biquad dans les cellules `MOD_EQUALIZER_EQ_<sortie>1_ALG0_STAGE<n>_{B0,B1,B2,A1,A2}`. Test : creux de −9 dB à 1,6 kHz sur la sortie A, mesuré au micro : le pic de +7,5 dB (relatif à 1 kHz) passe à −1,9 dB, soit environ −9,4 dB. Retour à plat vérifié.
-- **Page iPhone** : thème sombre, plein écran dans Bluefy, tuiles de tension/température avec alertes, boutons de profil.
+## What was tested (bench, a single speaker on output A)
+- **Protocol**: framing, identify, current preset read (`28 40`), telemetry (`28 50`), and all 14 read-only GET commands of the SDK ran without error.
+- **Volume, mute, subwoofer level**: written to the per-output gain cells (`MOD_OUTPUTMUTE_ALG0_MUTE0..7`), confirmed by ear. The SDK's "remote volume" cells have no effect.
+- **Digital routing** (input matrix): write and read-back OK.
+- **Presets**: switching between two presets stored in the amplifier, with gains muted, waiting for the load, reading the base gains back and ramping the volume up. Fixed bug: the V8 ignores re-selecting the preset that is already active.
+- **Persistence**: volume, preset and base gains are saved in the Atom's NVS and restored when the V8 starts.
+- **Signed OTA update over BLE** (HMAC-SHA256 + SHA-256, automatic rollback if the firmware does not validate itself within 20 s), about 4 minutes.
+- **Output EQ**: writing the 5 coefficients of a biquad into `MOD_EQUALIZER_EQ_<out>1_ALG0_STAGE<n>_{B0,B1,B2,A1,A2}`. Test: a −9 dB notch at 1.6 kHz on output A, measured with a microphone. The peak of +7.5 dB (relative to 1 kHz) became −1.9 dB, about −9.4 dB. Return to flat verified.
+- **iPhone page**: dark theme, full screen in Bluefy, voltage and temperature tiles with alerts, preset buttons.
 
-## Ce qui n'est PAS validé
-- Sens de l'**équilibre** gauche/droite (hypothèse : sorties A, C, E à gauche, B, D, F à droite), niveau du **caisson** et contenu des profils 3 et 4 : un seul haut-parleur sur le banc, à vérifier à l'oreille en voiture.
-- **Température** : la valeur `0x010E` est interprétée comme 27,0 °C, non recoupée avec une sonde.
-- **Tension** : décalage de −0,30 V calibré sur un seul point (12,19 V au multimètre contre 12,49 V lu). À recouper vers 13,8 V.
-- Reprise du volume après un redémarrage de l'Atom : implémentée, non confirmée à l'oreille.
-- Fréquence d'échantillonnage interne (48 kHz supposée) : cohérente avec la mesure du creux à 1,6 kHz, pas confirmée autrement.
-- Les vu-mètres lus par le port série restent figés (le PC-Tool déclenche une mise à jour que nous n'envoyons pas) et le bloc `2A 03` est de la configuration statique.
+## What is NOT validated
+- Left/right **balance** direction (assumption: outputs A, C, E are left, B, D, F are right), **subwoofer** level and the contents of presets 3 and 4: only one speaker on the bench, to be checked by ear in the car.
+- **Temperature**: the value `0x010E` is read as 27.0 °C, not cross-checked with a probe.
+- **Voltage**: a −0.30 V offset calibrated at a single point (12.19 V on a multimeter versus 12.49 V read). To be rechecked around 13.8 V.
+- Volume recovery after the Atom reboots: implemented, not confirmed by ear.
+- Internal sample rate (48 kHz assumed): consistent with the 1.6 kHz notch measurement, not confirmed otherwise.
+- Level meters read over the serial port stay frozen (the PC-Tool triggers an update we do not send), and the `2A 03` block is static configuration.
 
-## Sécurité
-- **Les écritures du firmware sont sur liste blanche** : gains de sortie plafonnés (−10 dB), matrice d'entrées plafonnée à 0 dB, sélection de profil, EQ de sortie avec bornes. Toute autre trame est refusée.
-- **Ne jamais écrire un coefficient d'EQ sans couper la sortie** : un biquad s'écrit en 5 cellules, les états intermédiaires peuvent être instables. Un « poc » dans le haut-parleur a eu lieu lors d'un essai manuel. Le firmware coupe donc la sortie, écrit A2, A1, B2, B1, B0 avec relecture de chaque cellule, refuse un biquad instable et remet l'étage à plat en cas d'échec avant de rétablir le gain.
-- **Ne pas utiliser les commandes `29 …`** (mode télécommande du V8) : elles coupent le son. `0E` (reset) et `07` (déverrouillage) ne sont pas exposées.
-- Les écritures sont en **RAM du DSP** : elles sont perdues à la coupure du V8 et écrasées au chargement d'un setup.
-- Une seule connexion BLE à la fois : fermer la page avant d'utiliser un client Python.
+## Safety
+- **The firmware only allows whitelisted writes**: output gains capped at −10 dB, input matrix capped at 0 dB, preset selection, and output EQ with bounds. Any other frame is refused.
+- **Never write an EQ coefficient without muting the output.** A biquad is written as 5 cells, and the intermediate states can be unstable. A loud "pop" happened during a manual test. The firmware therefore mutes the output, writes A2, A1, B2, B1, B0 with a read-back of each cell, rejects an unstable biquad, and resets the stage to flat on failure before restoring the gain.
+- **Do not use the `29 …` commands** (the V8's remote mode): they mute the amplifier. `0E` (reset) and `07` (unlock) are not exposed.
+- Writes go to the **DSP RAM**: they are lost when the V8 loses power and overwritten when a preset is loaded.
+- Only one BLE connection at a time: close the page before using a Python client.
 
-## Contenu du dépôt
-- `index.html` : la page (Web Bluetooth). Hébergée par GitHub Pages ; ouvrir l'adresse du site dans Bluefy.
-- `firmware/` : firmware de l'AtomS3 Lite (ESP-IDF 5.5, NimBLE, USB hôte). Build : `bash firmware/build.sh` (adapter les chemins ESP-IDF). Copier `main/secret.h.example` en `main/secret.h` avec une clé HMAC aléatoire de 32 octets : elle signe les mises à jour OTA et ne doit jamais être publiée. Premier flash par câble, Atom en mode téléchargement (bouton enfoncé au branchement), puis `esptool … write_flash "@flash_args"`.
-- `tools/ble_v8.py` : client Python (bleak) : état, volume, profils, `eqdip <sortie> <Hz> <dB> <Q>`, `eqflat <sortie>`. `tools/ble_ota.py` : mise à jour OTA signée.
+## Repository contents
+- `index.html`: the page (Web Bluetooth), served by GitHub Pages. Open the site's address in Bluefy.
+- `firmware/`: AtomS3 Lite firmware (ESP-IDF 5.5, NimBLE, USB host). Build with `bash firmware/build.sh` (adapt the ESP-IDF paths). Copy `main/secret.h.example` to `main/secret.h` with a random 32-byte HMAC key: it signs OTA updates and must never be published. First flash over cable with the Atom in download mode (hold the button while plugging in), then `esptool … write_flash "@flash_args"`.
+- `tools/ble_v8.py`: Python client (bleak): status, volume, presets, `eqdip <output> <Hz> <dB> <Q>`, `eqflat <output>`. `tools/ble_ota.py`: signed OTA update.
 
-LED de l'Atom : orange = attente du V8, vert = V8 ouvert, rouge = erreur, violet = OTA en cours, bleu bref = client BLE connecté.
+Atom LED: orange = waiting for the V8, green = V8 open, red = error, purple = OTA in progress, brief blue = BLE client connected.
 
-## Protocole
-Trame de commande `42 LEN ~LEN 01 payload SUM` (LEN = payload + 1, SUM = somme du payload modulo 256), réponse `43 LEN ~LEN 01 payload SUM`. Lecture de cellule `02 00 hi lo 00 00 00 00`, écriture `03 00 00 hi lo d0 d1 d2 d3` (virgule fixe 8.24 : `0x01000000` = 0 dB), choix de setup `1F 00 00 09 00 idx 00 00`. Adresses des cellules : fichier de paramètres du modèle du SDK.
+## Protocol
+Command frame `42 LEN ~LEN 01 payload SUM` (LEN = payload + 1, SUM = sum of the payload modulo 256), response `43 LEN ~LEN 01 payload SUM`. Cell read `02 00 hi lo 00 00 00 00`, cell write `03 00 00 hi lo d0 d1 d2 d3` (8.24 fixed point: `0x01000000` = 0 dB), preset select `1F 00 00 09 00 idx 00 00`. Cell addresses come from the SDK's parameter file for the model.
 
-## Remerciements et inspiration
-Ce projet repose sur le travail de rétro-ingénierie du protocole publié par **Christian Probst** : [sqdk/atf-dsp-sdk](https://github.com/sqdk/atf-dsp-sdk) (SDK Python, licence MIT). Sans ses trames, ses tables de paramètres par modèle et sa documentation de l'encodage, ce pont n'existerait pas. Le SDK a servi à valider chaque commande sur le matériel avant de l'écrire dans le firmware de l'Atom.
+## Credits and inspiration
+This project builds on the protocol reverse-engineering published by **Christian Probst**: [sqdk/atf-dsp-sdk](https://github.com/sqdk/atf-dsp-sdk) (Python SDK, MIT license). Without its frame format, per-model parameter tables and encoding documentation, this bridge would not exist. The SDK was used to validate every command on the hardware before it went into the Atom firmware.
 
-## Licence
-Voir `LICENSE`. Aucune garantie ; projet non affilié à Audiotec Fischer GmbH.
+## License
+See `LICENSE`. No warranty; not affiliated with Audiotec Fischer GmbH.
