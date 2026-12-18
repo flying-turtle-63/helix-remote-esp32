@@ -23,7 +23,8 @@ if(!navigator.bluetooth){document.addEventListener("DOMContentLoaded",()=>{docum
 const $=i=>document.getElementById(i),log=t=>{$("log").textContent=t+"\n"+$("log").textContent.slice(0,600)};
 const frame=p=>{const l=p.length+1;return Uint8Array.from([0x42,l,(~l)&255,1,...p,p.reduce((a,b)=>a+b,0)&255])};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-function xfer(f){const run=async()=>{await cmd.writeValueWithResponse(f);await sleep(500);return new Uint8Array((await rx.readValue()).buffer)};const p=q.then(run);q=p.catch(()=>{});return p}
+const tmo=(p,ms,t)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error("délai dépassé : "+t)),ms))]);
+function xfer(f){const run=async()=>{try{await tmo(cmd.writeValueWithResponse(f),4000,"écriture")}catch(e){if(e.message.startsWith("délai"))throw e;await tmo(cmd.writeValue(f),4000,"écriture")}await sleep(600);return new Uint8Array((await tmo(rx.readValue(),4000,"lecture")).buffer)};const p=q.then(run);q=p.catch(()=>{});return p}
 async function rd(a){const r=await xfer(frame([2,0,a>>8,a&255,0,0,0,0]));return ((r[r.length-5]<<24)|(r[r.length-4]<<16)|(r[r.length-3]<<8)|r[r.length-2])>>>0}
 async function wr(a,v){const r=await xfer(frame([3,0,0,a>>8,a&255,(v>>>24)&255,(v>>>16)&255,(v>>>8)&255,v&255]));if(r[1]!=5||r[4]!=3)throw new Error("pas d'ACK")}
 async function apply(){const db=+$("sl").value,k=muted?0:Math.pow(10,db/20);for(let i=0;i<8;i++)await wr(MUTE0+i,Math.min(base[i],Math.round(base[i]*k)))}
@@ -35,7 +36,7 @@ $("conn").onclick=()=>guard(async()=>{
  d.addEventListener("gattserverdisconnected",()=>{$("st").textContent="Déconnecté";["sl","mute","cal","s1","s2"].forEach(i=>$(i).disabled=true)});
  const v=new Uint8Array((await stc.readValue()).buffer);$("st").textContent=v[0]==1?"V8 ouvert":"V8 non détecté ("+v[0]+")";
  ["sl","mute","cal","s1","s2"].forEach(i=>$(i).disabled=false);if(!base)log("Appuie sur Calibrer d'abord")});
-$("cal").onclick=()=>guard(async()=>{const b=[];for(let i=0;i<8;i++)b.push(await rd(MUTE0+i));if(!b.some(x=>x))throw new Error("gains à 0 : recharger le setup");base=b;localStorage.setItem("v8base",JSON.stringify(b));muted=false;$("sl").value=0;$("vol").textContent="0 dB";log("Calibré : "+b.map(x=>x.toString(16)).join(" "))});
+$("cal").onclick=()=>guard(async()=>{$("st").textContent="Calibration en cours…";const b=[];for(let i=0;i<8;i++){b.push(await rd(MUTE0+i));$("st").textContent="Calibration "+(i+1)+"/8"}if(!b.some(x=>x))throw new Error("gains à 0 : recharger le setup");base=b;localStorage.setItem("v8base",JSON.stringify(b));muted=false;$("sl").value=0;$("vol").textContent="0 dB";$("st").textContent="Calibré ("+b[0].toString(16)+")";log("Calibré : "+b.map(x=>x.toString(16)).join(" "))});
 $("sl").onchange=()=>guard(async()=>{if(!base)throw new Error("calibrer d'abord");$("vol").textContent=$("sl").value+" dB";await apply()});
 $("mute").onclick=()=>guard(async()=>{if(!base)throw new Error("calibrer d'abord");muted=!muted;$("mute").textContent=muted?"Unmute":"Mute";await apply()});
 for(const n of [1,2])$("s"+n).onclick=()=>guard(async()=>{await xfer(frame([0x1F,0,0,9,0,n-1,0,0]));base=null;localStorage.removeItem("v8base");log("Setup "+n+" demandé. Rappuie sur Calibrer.")});
