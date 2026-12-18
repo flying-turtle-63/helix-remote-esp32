@@ -10,7 +10,7 @@
 <style>
 :root{
  /* Tableau de bord de voiture : graphite, accent glace, états sémantiques séparés. Colonne unique compacte, tout visible sans défiler. */
- --bg:#0d1013;--panel:#161b20;--panel2:#1e252c;--line:#2a333c;--text:#e9eef3;--dim:#8b98a5;
+ --bg:#0d1013;--panel:#141a1f;--panel2:#33414d;--line:#2a333c;--btn-line:#6f8497;--text:#f2f6fa;--dim:#a3b1be;
  --accent:#7fd0e6;--accent-ink:#06222b;--ok:#5fd08a;--warn:#f0b35a;--bad:#f06a63;
  --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;--body:system-ui,-apple-system,"Segoe UI",sans-serif;
  color-scheme:dark}
@@ -38,20 +38,20 @@ h1 small{font:500 11px var(--body);color:var(--dim);letter-spacing:0;margin-left
 .bar b{display:block;height:100%;width:100%;background:var(--accent);border-radius:4px;transition:width .15s}
 .muted .bar b{background:var(--bad)}.muted #vol{color:var(--dim)}
 .steps{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
-.big{height:clamp(50px,9dvh,96px);border-radius:14px;background:var(--panel2);border:1px solid var(--line);font:600 30px var(--display)}
+.big{height:clamp(50px,9dvh,96px);border-radius:14px;background:var(--panel2);border:2px solid var(--btn-line);color:var(--text);font:600 30px var(--display)}
 .big:active:not(:disabled){background:var(--accent);color:var(--accent-ink)}
 .chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%}
-.chip{height:clamp(34px,5.4dvh,52px);border-radius:10px;background:transparent;border:1px solid var(--line);font-size:14px;font-variant-numeric:tabular-nums;color:var(--dim)}
+.chip{height:clamp(34px,5.4dvh,52px);border-radius:10px;background:var(--panel2);border:1.5px solid var(--btn-line);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--text)}
 .chip:active:not(:disabled){background:var(--panel2);color:var(--text)}
-#mute{height:clamp(46px,7dvh,72px);border-radius:14px;background:var(--panel2);border:1px solid var(--line);font-weight:700;font-size:16px;letter-spacing:.04em}
-#mute[aria-pressed=true]{background:var(--bad);border-color:var(--bad);color:#2a0705}
+#mute{height:clamp(46px,7dvh,72px);border-radius:14px;background:var(--panel2);border:2px solid var(--btn-line);color:var(--text);font-weight:700;font-size:16px;letter-spacing:.04em}
+#mute[aria-pressed=true]{background:var(--bad);border-color:#ffb3ae;color:#2a0705}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .adj{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;gap:6px;margin-top:3px}
-.adj button{height:clamp(38px,5.6dvh,56px);border-radius:11px;background:var(--panel2);border:1px solid var(--line);font:600 22px var(--display)}
+.adj button{height:clamp(38px,5.6dvh,56px);border-radius:11px;background:var(--panel2);border:1.5px solid var(--btn-line);color:var(--text);font:600 22px var(--display)}
 .adj output{text-align:center;white-space:nowrap;font:600 22px var(--display);font-variant-numeric:tabular-nums}
-.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--panel2);padding:3px;border-radius:12px;margin-top:4px}
-.seg button{height:clamp(40px,6dvh,60px);border-radius:10px;background:transparent;font-weight:600;font-size:15px;color:var(--dim);line-height:1.1}
-.seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:4px}
+.seg button{height:clamp(40px,6dvh,60px);border-radius:10px;background:var(--panel2);border:1.5px solid var(--btn-line);font-weight:600;font-size:15px;color:var(--text);line-height:1.1}
+.seg button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .seg small{display:block;font-weight:400;font-size:10px;opacity:.85}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:5px 12px}
@@ -59,14 +59,14 @@ h1 small{font:500 11px var(--body);color:var(--dim);letter-spacing:0;margin-left
 .tile .v small{font-size:14px;color:var(--dim);margin-left:3px}
 .tile.warn .v{color:var(--warn)}.tile.bad .v{color:var(--bad)}
 .foot{display:flex;gap:8px;align-items:center}
-.sec{height:40px;border-radius:12px;background:transparent;border:1px solid var(--line);color:var(--dim);font-size:13px}
+.sec{height:40px;border-radius:12px;background:var(--panel2);border:1.5px solid var(--btn-line);color:var(--text);font-size:13px}
 details{color:var(--dim);font-size:12px}summary{cursor:pointer;padding:4px 0}
 #log{font:12px ui-monospace,Menlo,monospace;white-space:pre-wrap;color:var(--dim);max-height:120px;overflow:auto}
 .off .card,.off .tiles,.off #mute{opacity:.4}
 @media (prefers-reduced-motion:reduce){.bar b{transition:none}}
 </style></head>
 <body class="off">
-<header><h1>Helix <small>v11</small></h1><div class="pill" id="pill"><i></i><span id="st">Non connecté</span></div></header>
+<header><h1>Helix <small>v12</small></h1><div class="pill" id="pill"><i></i><span id="st">Non connecté</span></div></header>
 <button id="conn">Connecter l'ampli</button>
 
 <section class="card volume" id="volcard" aria-label="Volume">
