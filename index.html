@@ -60,7 +60,7 @@ details{color:var(--dim);font-size:12px}summary{cursor:pointer;padding:6px 0}
 @media (prefers-reduced-motion:reduce){.bar b{transition:none}}
 </style></head>
 <body class="off">
-<header><h1>Helix <small id="ver">v6</small></h1><div class="pill" id="pill"><i></i><span id="st">Non connecté</span></div></header>
+<header><h1>Helix <small id="ver">v7</small></h1><div class="pill" id="pill"><i></i><span id="st">Non connecté</span></div></header>
 <button id="conn">Connecter l'ampli</button>
 
 <section class="card volume" id="volcard" aria-label="Volume">
@@ -79,7 +79,7 @@ details{color:var(--dim);font-size:12px}summary{cursor:pointer;padding:6px 0}
 </section>
 
 <section class="tiles" aria-label="État de l'ampli">
- <div class="tile"><div class="label">Tension</div><div class="v" id="tv">—<small>V</small></div><div class="h">à vérifier</div></div>
+ <div class="tile"><div class="label">Tension</div><div class="v" id="tv">—<small>V</small></div><div class="h">calibrée sur 1 point</div></div>
  <div class="tile" id="tt"><div class="label">Température</div><div class="v" id="tc">—<small>°C</small></div><div class="h">à vérifier</div></div>
  <div class="tile"><div class="label">Profil actif</div><div class="v" id="ts">—</div></div>
  <div class="tile"><div class="label">Liaison V8</div><div class="v" id="tl">—</div></div>
@@ -109,7 +109,7 @@ function push(){show();clearTimeout(tm);tm=setTimeout(()=>guard(async()=>{needBa
 function setVol(db){vol=Math.max(-60,Math.min(0,db));push()}
 async function tele(){if(busy||!cmd)return;busy=true;try{
  const t=await xfer(frame([0x28,0x50])),u=await xfer(frame([0x28,0x40])),s=new Uint8Array((await stc.readValue()).buffer);
- const volt=((t[6]<<8)|t[7])/100,temp=((t[8]<<8)|t[9])/10;
+ const volt=((t[6]<<8)|t[7])/100-0.30,temp=((t[8]<<8)|t[9])/10;
  $("tv").innerHTML=volt.toFixed(2)+"<small>V</small>";$("tc").innerHTML=temp.toFixed(1)+"<small>°C</small>";$("tt").classList.toggle("warn",temp>=60);
  $("ts").textContent=u[6];$("tl").textContent=s[0]==1?"OK":"coupée";
  $("s1").setAttribute("aria-pressed",u[6]==1);$("s2").setAttribute("aria-pressed",u[6]==2)}catch(e){}finally{busy=false}}
