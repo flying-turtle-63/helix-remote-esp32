@@ -66,81 +66,93 @@ details{color:var(--dim);font-size:12px}summary{cursor:pointer;padding:4px 0}
 @media (prefers-reduced-motion:reduce){.bar b{transition:none}}
 </style></head>
 <body class="off">
-<header><h1>Helix <small>v12</small></h1><div class="pill" id="pill"><i></i><span id="st">Non connecté</span></div></header>
-<button id="conn">Connecter l'ampli</button>
+<header><h1>Helix <small>v13</small></h1><div class="pill" id="pill"><i></i><span id="st">Non connecté</span></div></header>
+<button id="conn" data-i18n="connect">Connecter l'ampli</button>
 
-<section class="card volume" id="volcard" aria-label="Volume">
- <div class="label">Volume</div>
+<section class="card volume" id="volcard" aria-label="Volume" data-aria="volume">
+ <div class="label" data-i18n="volume">Volume</div>
  <div id="vol">0<small>dB</small></div>
  <div class="bar" aria-hidden="true"><b id="barfill"></b></div>
- <div class="steps"><button class="big" id="vm" disabled aria-label="Baisser de 3 dB">− 3</button><button class="big" id="vp" disabled aria-label="Monter de 3 dB">+ 3</button></div>
+ <div class="steps"><button class="big" id="vm" disabled aria-label="Baisser de 3 dB" data-aria="down3">− 3</button><button class="big" id="vp" disabled aria-label="Monter de 3 dB" data-aria="up3">+ 3</button></div>
  <div class="chips"><button class="chip" data-db="0" disabled>0</button><button class="chip" data-db="-10" disabled>−10</button><button class="chip" data-db="-20" disabled>−20</button><button class="chip" data-db="-30" disabled>−30</button></div>
 </section>
 
-<button id="mute" aria-pressed="false" disabled>COUPER LE SON</button>
+<button id="mute" aria-pressed="false" disabled data-i18n="mute">COUPER LE SON</button>
 
 <div class="two">
- <section class="card" aria-label="Caisson"><div class="label">Caisson</div><div class="adj"><button id="sm" disabled aria-label="Caisson moins">−</button><output id="subv">0 dB</output><button id="sp" disabled aria-label="Caisson plus">+</button></div></section>
- <section class="card" aria-label="Équilibre"><div class="label">Équilibre G / D</div><div class="adj"><button id="bm" disabled aria-label="Vers la gauche">◀</button><output id="balv">0</output><button id="bp" disabled aria-label="Vers la droite">▶</button></div></section>
+ <section class="card" aria-label="Caisson" data-aria="sub"><div class="label" data-i18n="sub">Caisson</div><div class="adj"><button id="sm" disabled aria-label="Caisson moins" data-aria="subdn">−</button><output id="subv">0 dB</output><button id="sp" disabled aria-label="Caisson plus" data-aria="subup">+</button></div></section>
+ <section class="card" aria-label="Équilibre" data-aria="bal"><div class="label" data-i18n="bal">Équilibre G / D</div><div class="adj"><button id="bm" disabled aria-label="Vers la gauche" data-aria="toleft">◀</button><output id="balv">0</output><button id="bp" disabled aria-label="Vers la droite" data-aria="toright">▶</button></div></section>
 </div>
 
-<section class="card" aria-label="Profil">
- <div class="label">Profil</div>
- <div class="seg"><button id="s1" aria-pressed="false" disabled>1<small>Banc</small></button><button id="s2" aria-pressed="false" disabled>2<small>Model Y</small></button><button id="s3" aria-pressed="false" disabled>3<small>libre</small></button><button id="s4" aria-pressed="false" disabled>4<small>libre</small></button></div>
+<section class="card" aria-label="Profil" data-aria="preset">
+ <div class="label" data-i18n="preset">Profil</div>
+ <div class="seg"><button id="s1" aria-pressed="false" disabled>1<small data-i18n="bench">Banc</small></button><button id="s2" aria-pressed="false" disabled>2<small>Model Y</small></button><button id="s3" aria-pressed="false" disabled>3<small data-i18n="free">libre</small></button><button id="s4" aria-pressed="false" disabled>4<small data-i18n="free">libre</small></button></div>
 </section>
 
-<section class="tiles" aria-label="État de l'ampli">
- <div class="tile" id="tvt"><div class="label">Tension</div><div class="v" id="tv">—<small>V</small></div></div>
- <div class="tile" id="tt"><div class="label">Température</div><div class="v" id="tc">—<small>°C</small></div></div>
+<section class="tiles" aria-label="État de l'ampli" data-aria="amp">
+ <div class="tile" id="tvt"><div class="label" data-i18n="volt">Tension</div><div class="v" id="tv">—<small>V</small></div></div>
+ <div class="tile" id="tt"><div class="label" data-i18n="temp">Température</div><div class="v" id="tc">—<small>°C</small></div></div>
 </section>
 
-<details><summary>Avancé</summary><div class="foot"><button class="sec" id="cal" disabled>Recharger le profil et recalibrer</button></div><div id="log"></div></details>
+<details><summary data-i18n="adv">Avancé</summary><div class="foot"><button class="sec" id="cal" disabled data-i18n="recal">Recharger le profil et recalibrer</button><button class="sec" id="lang" aria-label="Language">EN</button></div><div id="log"></div></details>
 
 <script>
 const U=n=>"45540000-0000-3856-0046-54410001"+"8e1"+n,SVC="45540000-0000-3856-0046-544100018e10";
 const CTRL=["vm","vp","mute","cal","sm","sp","bm","bp","s1","s2","s3","s4"];
 let cmd,rx,stc,ctl,sta,S={vol:0,mute:0,sub:0,bal:0,setup:0,busy:0,v8:0,known:0},q=Promise.resolve(),tm=null,tmo_=null;
 const $=i=>document.getElementById(i),sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const log=t=>{$("log").textContent=t+"\n"+$("log").textContent.slice(0,800)};
+const T={
+fr:{off:"Non connecté",connect:"Connecter l'ampli",volume:"Volume",down3:"Baisser de 3 dB",up3:"Monter de 3 dB",mute:"COUPER LE SON",unmute:"RÉTABLIR LE SON",sub:"Caisson",subdn:"Caisson moins",subup:"Caisson plus",bal:"Équilibre G / D",toleft:"Vers la gauche",toright:"Vers la droite",preset:"Profil",bench:"Banc",free:"libre",amp:"État de l'ampli",volt:"Tension",temp:"Température",adv:"Avancé",recal:"Recharger le profil et recalibrer",L:"G +",R:"D +",
+ busy:"Chargement du profil…",bad:"Tension anormale",hot:"Surchauffe",unk:"Gains inconnus : recharge le profil",nov8:"V8 non détecté",ok:"Connecté · V8 ouvert",nobt:"Web Bluetooth indisponible : ouvre cette page dans Bluefy",search:"Recherche…",conning:"Connexion…",conned:"Connecté",disc:"Déconnecté",err:"Erreur : ",loadp:n=>"Chargement du profil "+n+"…",reqp:n=>"Profil "+n+" demandé",reload:"Rechargement du profil…",recald:"Recalibration demandée"},
+en:{off:"Not connected",connect:"Connect the amplifier",volume:"Volume",down3:"Lower by 3 dB",up3:"Raise by 3 dB",mute:"MUTE",unmute:"UNMUTE",sub:"Subwoofer",subdn:"Subwoofer down",subup:"Subwoofer up",bal:"Balance L / R",toleft:"Toward left",toright:"Toward right",preset:"Preset",bench:"Bench",free:"free",amp:"Amplifier status",volt:"Voltage",temp:"Temperature",adv:"Advanced",recal:"Reload preset and recalibrate",L:"L +",R:"R +",
+ busy:"Loading preset…",bad:"Abnormal voltage",hot:"Overheating",unk:"Gains unknown: reload the preset",nov8:"V8 not detected",ok:"Connected · V8 open",nobt:"Web Bluetooth unavailable: open this page in Bluefy",search:"Searching…",conning:"Connecting…",conned:"Connected",disc:"Disconnected",err:"Error: ",loadp:n=>"Loading preset "+n+"…",reqp:n=>"Preset "+n+" requested",reload:"Reloading preset…",recald:"Recalibration requested"}};
+let LG=(new URLSearchParams(location.search).get("lang")||localStorage.getItem("lang")||(navigator.language||"fr")).slice(0,2).toLowerCase();if(!T[LG])LG="en";
+const t=(k,...a)=>{const v=T[LG][k];return typeof v==="function"?v(...a):v};
+function applyLang(){document.documentElement.lang=LG;document.querySelectorAll("[data-i18n]").forEach(e=>e.textContent=t(e.dataset.i18n));document.querySelectorAll("[data-aria]").forEach(e=>e.setAttribute("aria-label",t(e.dataset.aria)));$("lang").textContent=LG==="fr"?"EN":"FR";show()}
+
+const log=x=>{$("log").textContent=x+"\n"+$("log").textContent.slice(0,800)};
 function status(t,k){$("st").textContent=t;$("pill").className="pill "+(k||"")}
 function enable(on){CTRL.forEach(i=>$(i).disabled=!on);document.querySelectorAll(".chip").forEach(c=>c.disabled=!on);document.body.classList.toggle("off",!on);$("conn").classList.toggle("hide",on)}
 const sg=v=>v>127?v-256:v;
 function show(){const m=S.mute;$("vol").innerHTML=(m?"—":S.vol)+"<small>dB</small>";$("barfill").style.width=((S.vol+60)/60*100)+"%";$("volcard").classList.toggle("muted",!!m);
- $("mute").setAttribute("aria-pressed",!!m);$("mute").textContent=m?"RÉTABLIR LE SON":"COUPER LE SON";
- $("subv").textContent=S.sub+" dB";$("balv").textContent=S.bal==0?"0":(S.bal>0?"D +":"G +")+Math.abs(S.bal);
+ $("mute").setAttribute("aria-pressed",!!m);$("mute").textContent=m?t("unmute"):t("mute");
+ $("subv").textContent=S.sub+" dB";$("balv").textContent=S.bal==0?"0":(S.bal>0?t("R"):t("L"))+Math.abs(S.bal);
  for(let n=1;n<=4;n++)$("s"+n).setAttribute("aria-pressed",S.setup==n)}
 const frame=p=>{const l=p.length+1;return Uint8Array.from([0x42,l,(~l)&255,1,...p,p.reduce((a,b)=>a+b,0)&255])};
 const tmo=(p,ms,t)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error("délai dépassé : "+t)),ms))]);
 function xfer(f){const run=async()=>{try{await tmo(cmd.writeValueWithResponse(f),4000,"écriture")}catch(e){if(e.message.startsWith("délai"))throw e;await tmo(cmd.writeValue(f),4000,"écriture")}let r=new Uint8Array(0);for(let i=0;i<20;i++){await sleep(60);r=new Uint8Array((await tmo(rx.readValue(),4000,"lecture")).buffer);if(r.length>=5&&r.length>=r[1]+5)break}return r};const p=q.then(run);q=p.catch(()=>{});return p}
-async function guard(f){try{await f()}catch(e){log("Erreur : "+e.name+" "+e.message);status("Erreur : "+e.message,"err")}}
+async function guard(f){try{await f()}catch(e){log(t("err")+e.name+" "+e.message);status(t("err")+e.message,"err")}}
 async function readState(){const v=new Uint8Array((await tmo(sta.readValue(),4000,"état")).buffer);S={vol:sg(v[0]),mute:v[1],sub:sg(v[2]),bal:sg(v[3]),setup:v[4],busy:v[5],v8:v[6],known:v[7]};show();return S}
 function send(){clearTimeout(tm);tm=setTimeout(()=>guard(async()=>{await ctl.writeValueWithResponse(Uint8Array.from([1,S.vol&255,S.mute,S.sub&255,S.bal&255]))}),120)}
 function setVol(db){S.vol=Math.max(-60,Math.min(0,db));S.mute=0;show();send()}
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 async function tele(){if(!cmd||document.hidden)return;try{
  await readState();
- if(S.busy){status("Chargement du profil…","wait");return}
+ if(S.busy){status(t("busy"),"wait");return}
  const t=await xfer(frame([0x28,0x50])),volt=((t[6]<<8)|t[7])/100-0.30,temp=((t[8]<<8)|t[9])/10;
  $("tv").innerHTML=volt.toFixed(2)+"<small>V</small>";$("tc").innerHTML=temp.toFixed(1)+"<small>°C</small>";
  $("tvt").className="tile "+(volt<11||volt>15.2?"bad":volt<11.8?"warn":"");$("tt").className="tile "+(temp>=70?"bad":temp>=60?"warn":"");
- const al=volt<11||volt>15.2?"Tension anormale":temp>=70?"Surchauffe":!S.known?"Gains inconnus : recharge le profil":S.v8!=1?"V8 non détecté":"";
- if(al)status(al,"err");else status("Connecté · V8 ouvert","on")}catch(e){}}
+ const al=volt<11||volt>15.2?t("bad"):temp>=70?t("hot"):!S.known?t("unk"):S.v8!=1?t("nov8"):"";
+ if(al)status(al,"err");else status(t("ok"),"on")}catch(e){}}
 setInterval(tele,4000);
-if(!navigator.bluetooth)status("Web Bluetooth indisponible : ouvre cette page dans Bluefy","err");
+$("st").textContent=t("off");
+if(!navigator.bluetooth)status(t("nobt"),"err");
 $("conn").onclick=()=>guard(async()=>{
- status("Recherche…","wait");
+ status(t("search"),"wait");
  const d=await navigator.bluetooth.requestDevice({filters:[{namePrefix:"Helix-remote"},{namePrefix:"TESLA-V8"}],optionalServices:[SVC]});
- status("Connexion…","wait");
+ status(t("conning"),"wait");
  const s=await(await d.gatt.connect()).getPrimaryService(SVC);
  cmd=await s.getCharacteristic(U(2));rx=await s.getCharacteristic(U(4));stc=await s.getCharacteristic(U(3));ctl=await s.getCharacteristic(U(5));sta=await s.getCharacteristic(U(6));
- d.addEventListener("gattserverdisconnected",()=>{enable(false);status("Déconnecté","err")});
- enable(true);await readState();status("Connecté","on");tele()});
+ d.addEventListener("gattserverdisconnected",()=>{enable(false);status(t("disc"),"err")});
+ enable(true);await readState();status(t("conned"),"on");tele()});
 $("vm").onclick=()=>setVol(S.vol-3);$("vp").onclick=()=>setVol(S.vol+3);
 document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>setVol(+c.dataset.db));
 $("mute").onclick=()=>{S.mute=S.mute?0:1;show();send()};
 $("sm").onclick=()=>{S.sub=clamp(S.sub-2,-30,0);show();send()};$("sp").onclick=()=>{S.sub=clamp(S.sub+2,-30,0);show();send()};
 $("bm").onclick=()=>{S.bal=clamp(S.bal-1,-12,12);show();send()};$("bp").onclick=()=>{S.bal=clamp(S.bal+1,-12,12);show();send()};
-for(const n of [1,2,3,4])$("s"+n).onclick=()=>guard(async()=>{status("Chargement du profil "+n+"…","wait");await ctl.writeValueWithResponse(Uint8Array.from([2,n]));log("Profil "+n+" demandé")});
-$("cal").onclick=()=>guard(async()=>{status("Rechargement du profil…","wait");await ctl.writeValueWithResponse(Uint8Array.from([3]));log("Recalibration demandée")});
+for(const n of [1,2,3,4])$("s"+n).onclick=()=>guard(async()=>{status(t("loadp",n),"wait");await ctl.writeValueWithResponse(Uint8Array.from([2,n]));log(t("reqp",n))});
+$("lang").onclick=()=>{LG=LG==="fr"?"en":"fr";localStorage.setItem("lang",LG);applyLang()};
+applyLang();
+$("cal").onclick=()=>guard(async()=>{status(t("reload"),"wait");await ctl.writeValueWithResponse(Uint8Array.from([3]));log(t("recald"))});
 show();
 </script></body></html>

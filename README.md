@@ -7,10 +7,12 @@ A wireless remote for the **Helix V EIGHT DSP MK2** (and, in theory, other Audio
 ## Why
 The official DSP PC-Tool is a desktop application that needs a computer plugged into the amplifier's USB port. Here the Atom talks to the amplifier over USB (the amplifier is the USB device, the Atom is the host; a USB-C adapter with a data port and a power-only port feeds the Atom its own 5 V), and the phone talks to the Atom over BLE, so everything can be adjusted from the phone without a computer.
 
-## The page
-<img src="docs/screenshot.png" alt="Remote page: volume, mute, subwoofer, balance, presets, voltage and temperature" width="320">
+## Smartphone interface
+<img src="docs/screenshot-en.png" alt="Smartphone interface: volume, mute, subwoofer, balance, presets, voltage and temperature" width="320">
 
-Screenshot rendered with sample values and no amplifier connected (the page labels are in French). From top to bottom: connection status, volume with ±3 dB steps and quick presets 0 / −10 / −20 / −30 dB, mute, subwoofer level and left/right balance, preset buttons 1 to 4, supply voltage and temperature tiles with alerts, and an "Advanced" section (reload the preset, log). Output EQ is not in the page yet: use `tools/ble_v8.py eqdip` / `eqflat`.
+The interface is available in English and French. It follows the phone's language, and the **EN / FR** button in the *Advanced* section switches it (`?lang=en` or `?lang=fr` in the address forces it). The French version is in `docs/screenshot.png`.
+
+Screenshot rendered with sample values and no amplifier connected. From top to bottom: connection status, volume with ±3 dB steps and quick presets 0 / −10 / −20 / −30 dB, mute, subwoofer level and left/right balance, preset buttons 1 to 4, supply voltage and temperature tiles with alerts, and an *Advanced* section (reload the preset, language, log). Output EQ is not in the interface yet: use `tools/ble_v8.py eqdip` / `eqflat`.
 
 ## Architecture
 ```mermaid
