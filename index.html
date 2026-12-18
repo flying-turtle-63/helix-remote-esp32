@@ -12,9 +12,12 @@ input[type=range]{width:100%;height:40px}#vol{font-size:42px;text-align:center}#
 <button id="conn">Connecter TESLA-V8</button>
 <div id="st">Non connecté</div>
 <div id="vol">0 dB</div>
-<input id="sl" type="range" min="-60" max="0" step="1" value="0" disabled>
+<input id="sl" type="hidden" value="0">
+<div class="row"><button id="vm" class="sec" disabled>− 3 dB</button><button id="vp" class="sec" disabled>+ 3 dB</button></div>
+<div class="row"><button id="v0" class="sec" disabled>0 dB</button><button id="v30" class="sec" disabled>−30 dB</button></div>
 <div class="row"><button id="mute" class="off" disabled>Mute</button><button id="cal" class="sec" disabled>Calibrer</button></div>
 <div class="row"><button id="s1" class="sec" disabled>Setup 1</button><button id="s2" class="sec" disabled>Setup 2</button></div>
+<div id="tele" style="margin:10px 0;font-size:16px">Amplificateur : —</div>
 <div id="log"></div>
 <script>
 const SVC="45540000-0000-3856-0046-544100018e10",CMD="45540000-0000-3856-0046-544100018e12",ST="45540000-0000-3856-0046-544100018e13",RX="45540000-0000-3856-0046-544100018e14";
@@ -28,16 +31,23 @@ function xfer(f){const run=async()=>{try{await tmo(cmd.writeValueWithResponse(f)
 async function rd(a){const r=await xfer(frame([2,0,a>>8,a&255,0,0,0,0]));return ((r[r.length-5]<<24)|(r[r.length-4]<<16)|(r[r.length-3]<<8)|r[r.length-2])>>>0}
 async function wr(a,v){const f=frame([3,0,0,a>>8,a&255,(v>>>24)&255,(v>>>16)&255,(v>>>8)&255,v&255]);const run=async()=>{if(cmd.writeValueWithoutResponse)await cmd.writeValueWithoutResponse(f);else await cmd.writeValue(f);await sleep(25)};const p=q.then(run);q=p.catch(()=>{});return p}
 async function apply(){const db=+$("sl").value,k=muted?0:Math.pow(10,db/20);for(let i=0;i<8;i++)await wr(MUTE0+i,Math.min(base[i],Math.round(base[i]*k)))}
+let busy=false;
+async function tele(){if(busy||!cmd)return;busy=true;try{
+ const t=await xfer(frame([0x28,0x50])),u=await xfer(frame([0x28,0x40]));
+ const volt=((t[6]<<8)|t[7])/100,temp=((t[8]<<8)|t[9])/10;
+ $("tele").textContent="Ampli : "+volt.toFixed(2)+" V (?) · "+temp.toFixed(1)+" °C (?) · setup "+u[6]+(muted?" · MUTE":"")}catch(e){}finally{busy=false}}
+setInterval(tele,5000);
 async function guard(f){try{await f()}catch(e){log("Erreur: "+e.name+" "+e.message);$("st").textContent="Erreur: "+e.name+" "+e.message}}
 $("conn").onclick=()=>guard(async()=>{
  const d=await navigator.bluetooth.requestDevice({filters:[{namePrefix:"Helix-remote"},{namePrefix:"TESLA-V8"}],optionalServices:[SVC]});
  const s=await(await d.gatt.connect()).getPrimaryService(SVC);
  cmd=await s.getCharacteristic(CMD);rx=await s.getCharacteristic(RX);stc=await s.getCharacteristic(ST);
- d.addEventListener("gattserverdisconnected",()=>{$("st").textContent="Déconnecté";["sl","mute","cal","s1","s2"].forEach(i=>$(i).disabled=true)});
+ d.addEventListener("gattserverdisconnected",()=>{$("st").textContent="Déconnecté";["vm","vp","v0","v30","mute","cal","s1","s2"].forEach(i=>$(i).disabled=true)});
  const v=new Uint8Array((await stc.readValue()).buffer);$("st").textContent=v[0]==1?"V8 ouvert":"V8 non détecté ("+v[0]+")";
- ["sl","mute","cal","s1","s2"].forEach(i=>$(i).disabled=false);if(!base)log("Appuie sur Calibrer d'abord")});
+ ["vm","vp","v0","v30","mute","cal","s1","s2"].forEach(i=>$(i).disabled=false);if(!base)log("Appuie sur Calibrer d'abord");tele()});
 $("cal").onclick=()=>guard(async()=>{$("st").textContent="Calibration en cours…";const b=[];for(let i=0;i<8;i++){b.push(await rd(MUTE0+i));$("st").textContent="Calibration "+(i+1)+"/8"}if(!b.some(x=>x))throw new Error("gains à 0 : recharger le setup");base=b;localStorage.setItem("v8base",JSON.stringify(b));muted=false;$("sl").value=0;$("vol").textContent="0 dB";$("st").textContent="Calibré ("+b[0].toString(16)+")";log("Calibré : "+b.map(x=>x.toString(16)).join(" "))});
-let tm=null;$("sl").oninput=()=>{$("vol").textContent=$("sl").value+" dB";clearTimeout(tm);tm=setTimeout(()=>guard(async()=>{if(!base)throw new Error("calibrer d'abord");await apply()}),120)};
+let tm=null;function setVol(db){db=Math.max(-60,Math.min(0,db));$("sl").value=db;$("vol").textContent=db+" dB";clearTimeout(tm);tm=setTimeout(()=>guard(async()=>{if(!base)throw new Error("calibrer d'abord");await apply()}),120)}
+$("vm").onclick=()=>setVol(+$("sl").value-3);$("vp").onclick=()=>setVol(+$("sl").value+3);$("v0").onclick=()=>setVol(0);$("v30").onclick=()=>setVol(-30);
 $("mute").onclick=()=>guard(async()=>{if(!base)throw new Error("calibrer d'abord");muted=!muted;$("mute").textContent=muted?"Unmute":"Mute";await apply()});
 for(const n of [1,2])$("s"+n).onclick=()=>guard(async()=>{await xfer(frame([0x1F,0,0,9,0,n-1,0,0]));base=null;localStorage.removeItem("v8base");log("Setup "+n+" demandé. Rappuie sur Calibrer.")});
 </script></body></html>
