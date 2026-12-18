@@ -55,6 +55,8 @@ The V8 identifies itself with `08 01`: model `VEIGHTMK2`. Other ACO models share
 - Writes go to the **DSP RAM**: they are lost when the V8 loses power and overwritten when a preset is loaded.
 - Only one BLE connection at a time: close the page before using a Python client.
 
+**Step-by-step setup: see [INSTALL.md](INSTALL.md).**
+
 ## Repository contents
 - `index.html`: the page (Web Bluetooth), served by GitHub Pages. Open the site's address in Bluefy.
 - `firmware/`: AtomS3 Lite firmware (ESP-IDF 5.5, NimBLE, USB host). Build with `bash firmware/build.sh` (adapt the ESP-IDF paths). Copy `main/secret.h.example` to `main/secret.h` with a random 32-byte HMAC key: it signs OTA updates and must never be published. First flash over cable with the Atom in download mode (hold the button while plugging in), then `esptool … write_flash "@flash_args"`.

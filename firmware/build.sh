@@ -1,9 +1,9 @@
 #!/bin/bash
-export IDF_PATH=$HOME/.platformio/packages/framework-espidf
-export IDF_TOOLS_PATH=$HOME/.platformio
-PY=$HOME/.platformio/penv/.espidf-5.5.4/bin
-export PATH=$PY:$HOME/.platformio/packages/toolchain-xtensa-esp-elf/bin:$HOME/.platformio/packages/tool-cmake/bin:$HOME/.platformio/packages/tool-ninja:$PATH
-export IDF_PYTHON_ENV_PATH=$HOME/.platformio/penv/.espidf-5.5.4
+# Build the AtomS3 Lite firmware. Needs ESP-IDF 5.5 (tested with 5.5.4) already set up in this shell:
+#   . $HOME/esp/esp-idf/export.sh
+set -e
 cd "$(dirname "$0")"
-python $IDF_PATH/tools/idf.py --no-ccache -DIDF_TARGET=esp32s3 set-target esp32s3 2>&1 | tail -5
-python $IDF_PATH/tools/idf.py --no-ccache build 2>&1 | tail -40
+[ -f main/secret.h ] || { echo "main/secret.h missing: run python3 gen_secret.py first"; exit 1; }
+idf.py set-target esp32s3
+idf.py build
+echo "Image: $(pwd)/build/atom_v8.bin"
