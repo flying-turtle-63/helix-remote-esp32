@@ -1,4 +1,4 @@
-# helix-remote
+# helix-remote-esp32
 
 A wireless remote for the **Helix V EIGHT DSP MK2** (and, in theory, other Audiotec Fischer ACO-platform DSP amplifiers: Helix, Match, Brax). An **M5Stack AtomS3 Lite** (ESP32-S3) plugged into the amplifier's USB port bridges to Bluetooth LE, and a web page on your iPhone controls volume, mute, subwoofer level, balance and preset, shows supply voltage and temperature, and writes the output EQ. Once installed in the car, nothing needs to be taken apart to adjust it.
 
