@@ -16,7 +16,7 @@
  color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--body)}
-body{min-height:100%;padding:max(8px,env(safe-area-inset-top)) 14px max(8px,env(safe-area-inset-bottom));max-width:460px;margin:auto;display:flex;flex-direction:column;gap:8px}
+body{min-height:100dvh;padding:max(8px,env(safe-area-inset-top)) 14px max(8px,env(safe-area-inset-bottom));max-width:460px;margin:auto;display:flex;flex-direction:column;gap:8px}
 button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation;width:100%}
 button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 button:disabled{opacity:.35;cursor:default}
@@ -31,31 +31,31 @@ h1 small{font:500 11px var(--body);color:var(--dim);letter-spacing:0;margin-left
 #conn.hide{display:none}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:8px 12px}
 .label{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
-.volume{display:flex;flex-direction:column;align-items:center;gap:3px}
-#vol{font:600 50px/1 var(--display);font-variant-numeric:tabular-nums}
+.volume{display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:6px;flex:1 1 auto}
+#vol{font:600 clamp(50px,9dvh,96px)/1 var(--display);font-variant-numeric:tabular-nums}
 #vol small{font-size:20px;color:var(--dim);margin-left:5px}
 .bar{width:100%;height:6px;border-radius:3px;background:var(--panel2);overflow:hidden;margin:0 0 4px}
 .bar b{display:block;height:100%;width:100%;background:var(--accent);border-radius:4px;transition:width .15s}
 .muted .bar b{background:var(--bad)}.muted #vol{color:var(--dim)}
 .steps{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
-.big{height:50px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);font:600 30px var(--display)}
+.big{height:clamp(50px,9dvh,96px);border-radius:14px;background:var(--panel2);border:1px solid var(--line);font:600 30px var(--display)}
 .big:active:not(:disabled){background:var(--accent);color:var(--accent-ink)}
 .chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%}
-.chip{height:34px;border-radius:10px;background:transparent;border:1px solid var(--line);font-size:14px;font-variant-numeric:tabular-nums;color:var(--dim)}
+.chip{height:clamp(34px,5.4dvh,52px);border-radius:10px;background:transparent;border:1px solid var(--line);font-size:14px;font-variant-numeric:tabular-nums;color:var(--dim)}
 .chip:active:not(:disabled){background:var(--panel2);color:var(--text)}
-#mute{height:46px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);font-weight:700;font-size:16px;letter-spacing:.04em}
+#mute{height:clamp(46px,7dvh,72px);border-radius:14px;background:var(--panel2);border:1px solid var(--line);font-weight:700;font-size:16px;letter-spacing:.04em}
 #mute[aria-pressed=true]{background:var(--bad);border-color:var(--bad);color:#2a0705}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .adj{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;gap:6px;margin-top:3px}
-.adj button{height:38px;border-radius:11px;background:var(--panel2);border:1px solid var(--line);font:600 22px var(--display)}
+.adj button{height:clamp(38px,5.6dvh,56px);border-radius:11px;background:var(--panel2);border:1px solid var(--line);font:600 22px var(--display)}
 .adj output{text-align:center;white-space:nowrap;font:600 22px var(--display);font-variant-numeric:tabular-nums}
 .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--panel2);padding:3px;border-radius:12px;margin-top:4px}
-.seg button{height:40px;border-radius:10px;background:transparent;font-weight:600;font-size:15px;color:var(--dim);line-height:1.1}
+.seg button{height:clamp(40px,6dvh,60px);border-radius:10px;background:transparent;font-weight:600;font-size:15px;color:var(--dim);line-height:1.1}
 .seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
 .seg small{display:block;font-weight:400;font-size:10px;opacity:.85}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:5px 12px}
-.tile .v{font:600 22px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.tile .v{font:600 clamp(22px,3.4dvh,32px)/1.1 var(--display);font-variant-numeric:tabular-nums}
 .tile .v small{font-size:14px;color:var(--dim);margin-left:3px}
 .tile.warn .v{color:var(--warn)}.tile.bad .v{color:var(--bad)}
 .foot{display:flex;gap:8px;align-items:center}
@@ -66,7 +66,7 @@ details{color:var(--dim);font-size:12px}summary{cursor:pointer;padding:4px 0}
 @media (prefers-reduced-motion:reduce){.bar b{transition:none}}
 </style></head>
 <body class="off">
-<header><h1>Helix <small>v10</small></h1><div class="pill" id="pill"><i></i><span id="st">Non connecté</span></div></header>
+<header><h1>Helix <small>v11</small></h1><div class="pill" id="pill"><i></i><span id="st">Non connecté</span></div></header>
 <button id="conn">Connecter l'ampli</button>
 
 <section class="card volume" id="volcard" aria-label="Volume">
