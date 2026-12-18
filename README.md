@@ -5,7 +5,7 @@ A wireless remote for the **Helix V EIGHT DSP MK2** (and, in theory, other Audio
 > **Independent, unofficial project**, not affiliated with Audiotec Fischer. It writes directly into the DSP's memory: a wrong value can damage speakers. Use at your own risk. See "Safety" below.
 
 ## Why
-The official DSP PC-Tool is a desktop application that needs a computer plugged into the amplifier's USB port. Here the Atom is powered by and talks to the amplifier over USB (the amplifier is the USB device, the Atom is the host), and the phone talks to the Atom over BLE, so everything can be adjusted from the phone without a computer.
+The official DSP PC-Tool is a desktop application that needs a computer plugged into the amplifier's USB port. Here the Atom talks to the amplifier over USB (the amplifier is the USB device, the Atom is the host; the Atom has its own power supply), and the phone talks to the Atom over BLE, so everything can be adjusted from the phone without a computer.
 
 ## Tested hardware and software
 | Item | Version tested |
